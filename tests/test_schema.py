@@ -39,5 +39,3 @@ def test_duree_impossible(df):
     casse.loc[0, "duration"] = 36000  # 10 heures
     with pytest.raises(pa.errors.SchemaErrors):
         validate_bank_data(casse)
-
-

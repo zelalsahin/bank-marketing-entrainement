@@ -58,9 +58,7 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
     )
 
 
-def build_pipeline(
-    model: str = "logreg", scaler: str = "standard", **params
-) -> Pipeline:
+def build_pipeline(model: str = "logreg", scaler: str = "standard", **params) -> Pipeline:
     if model == "logreg":
         classifier = LogisticRegression(max_iter=1000, **params)
     elif model == "hgb":
@@ -84,4 +82,3 @@ def build_pipeline(
             ("modele", classifier),
         ]
     )
-

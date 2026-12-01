@@ -31,6 +31,7 @@ def test_meme_calcul_entrainement_et_prediction():
     prediction = build_features(pd.DataFrame([client]))
     pd.testing.assert_frame_equal(entrainement, prediction)
 
+
 def test_a_un_pret():
     df = load_bank_data()
     clients = df.iloc[:4].copy()
@@ -38,4 +39,3 @@ def test_a_un_pret():
     clients["loan"] = ["no", "yes", "yes", "no"]
     features = build_features(clients)
     assert list(features["a_un_pret"]) == [1, 1, 1, 0]
-    
