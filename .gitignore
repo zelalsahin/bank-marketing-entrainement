@@ -3,3 +3,6 @@
 __pycache__/
 *.pkl
 .env
+
+mlflow.db
+mlruns/
