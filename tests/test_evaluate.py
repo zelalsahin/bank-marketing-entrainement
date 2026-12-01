@@ -14,6 +14,7 @@ PROBA = np.array([0.9, 0.4, 0.2, 0.05])
         (0.3, 60.0),
         (0.1, 15.0),
         (0.0, 20.0),
+        (0.2, 15.0),
     ],
 )
 def test_cout_metier_seuils(seuil, cout_attendu):
@@ -27,4 +28,3 @@ def test_cout_metier_seuil_invalide():
 
 def test_meilleur_seuil():
     assert meilleur_seuil(Y, PROBA, [0.5, 0.3, 0.1]) == (0.1, 15.0)
-    
