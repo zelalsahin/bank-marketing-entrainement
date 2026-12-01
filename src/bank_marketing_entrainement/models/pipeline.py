@@ -22,6 +22,7 @@ NUMERIQUES = [
     "deja_contacte",
     "solde_negatif",
     "nb_contacts_total",
+    "a_un_pret",
 ]
 CATEGORIELLES = [
     "job",
