@@ -3,16 +3,19 @@
 | Modèle | `standard` | `robust` | `minmax` | Meilleur réglage |
 | :--- | :---: | :---: | :---: | :--- |
 | `logreg` | 0.390 | 0.390 | 0.390 | `modele__C = 1.0` |
-| `hgb` | 0.430 | 0.430 | 0.430 | `modele__learning_rate = 0.05`, `modele__max_depth = None` |
-| `rf` | 0.417 | 0.417 | 0.417 | `modele__max_depth = None`, `modele__min_samples_leaf = 5` |
-| `knn` | 0.337 | 0.317 | 0.351 | `modele__n_neighbors = 100` (`standard`/`minmax`), `50` (`robust`) |
+| `hgb` | 0.428 | 0.428 | 0.428 | `modele__learning_rate = 0.05`, `modele__max_depth = None` |
+| `rf` | 0.418 | 0.417 | 0.418 | `modele__max_depth = None`, `modele__min_samples_leaf = 5` |
+| `knn` | 0.332 | 0.317 | 0.345 | `modele__n_neighbors = 100` pour les trois normalisations |
 
 ## Réponses aux questions
 
-1. **Impact de la normalisation :** Les arbres (`hgb`, `rf`) ne changent pas car ils découpent par **seuils** sur chaque variable. `knn` change le plus car il repose sur des **distances** entre observations. `logreg` ajuste des **poids** linéaires régularisés par `C`.
-2. **`knn` + `RobustScaler` :** Sur `pdays`, la majorité des clients non recontactés valent `-1`, ce qui concentre les quartiles et déforme les distances calculées entre voisins.
-3. **`k = 100` en bord de grille :** Il faut élargir la grille vers des valeurs plus grandes (ex. `[100, 150, 200]`) pour vérifier si le score continue d'augmenter.
-4. **Recherche sur `train` uniquement :** Chercher sur `val` ou `test` introduirait une fuite d'information et fausserait l'évaluation finale.
+1. **Impact de la normalisation :** Les modèles basés sur les arbres (HGB et RF) sont très peu sensibles à la normalisation car ils utilisent des seuils sur les variables. KNN est le modèle le plus impacté car il repose sur les distances entre les observations. La régression logistique utilise des poids linéaires régularisés par C, mais ses scores restent identiques à trois décimales dans nos résultats.
+
+2. **KNN + RobustScaler :** La variable pdays contient beaucoup de valeurs égales à -1, correspondant aux clients qui n'ont pas été contactés précédemment. Cela concentre les quartiles et peut donner trop d'importance à cette variable dans le calcul des distances, ce qui explique les moins bonnes performances de KNN avec RobustScaler.
+
+3. **k = 100 en bord de grille :** Il faudrait élargir la grille avec des valeurs plus grandes, par exemple 100, 150 et 200, afin de vérifier si les performances continuent de s'améliorer. Dans nos nouveaux résultats, k = 100 est le meilleur réglage pour les trois normalisations.
+
+4. **Recherche sur train uniquement :** Les hyperparamètres doivent être recherchés uniquement sur les données d'entraînement pour éviter d'utiliser les données de validation et de test lors de l'apprentissage. La validation permet ensuite de choisir le modèle et son seuil, tandis que le test permet d'évaluer ses performances finales.
 
 ## Partie 3 — Comparaison des modèles avec MLflow
 
@@ -35,4 +38,6 @@ L'ensemble de validation sert à choisir le meilleur modèle et son seuil. L'ens
 
 ### Remarque sur les résultats
 
-Les résultats diffèrent légèrement des valeurs de référence du sujet. Notre pipeline contient une variable numérique supplémentaire, a_un_pret, ajoutée à la suite d'une erreur détectée par les tests de la partie 2. Cette modification peut expliquer les écarts observés.
+Lors de la partie 2, le test test_toutes_les_colonnes a détecté que la variable numérique a_un_pret était absente du pipeline. Nous avons corrigé cette erreur, puis relancé les 12 recherches d'hyperparamètres afin d'actualiser les résultats de la partie 1.
+
+Les résultats présentés correspondent donc au pipeline final de notre projet. L'ajout de cette variable peut expliquer les légers écarts avec les résultats de référence du sujet.
