@@ -41,3 +41,17 @@ L'ensemble de validation sert à choisir le meilleur modèle et son seuil. L'ens
 Lors de la partie 2, le test test_toutes_les_colonnes a détecté que la variable numérique a_un_pret était absente du pipeline. Nous avons corrigé cette erreur, puis relancé les 12 recherches d'hyperparamètres afin d'actualiser les résultats de la partie 1.
 
 Les résultats présentés correspondent donc au pipeline final de notre projet. L'ajout de cette variable peut expliquer les légers écarts avec les résultats de référence du sujet.
+
+## Séance 4 — Registre de modèles
+
+Les 4 modèles ont été inscrits au registre `bank-marketing` avec `--register` (versions 1 à 4). `promote.py` trie les candidats par `cout_val` :
+- `@champion` : version 2, hgb (28 395 €)
+- `@challenger` : version 3, rf (29 685 €)
+
+En chargeant `models:/bank-marketing@champion`, on obtient une probabilité de souscription de 0,033 pour le 1er client. Le sujet attend 0,034 ; l'écart vient de la variable `a_un_pret`.
+
+### 1. Pourquoi l'API chargera-t-elle @champion et non la version 2 ?
+Une version est figée : « version 2 » désignera toujours ce modèle hgb. Si un meilleur modèle arrive (version 5, par exemple), il suffit de déplacer l'alias @champion vers lui. L'API, qui charge `@champion`, utilise alors le nouveau modèle sans qu'on modifie ni redéploie son code. On peut aussi revenir en arrière en remettant l'alias sur l'ancienne version.
+
+### 2. Pourquoi le challenger doit-il être un autre type de modèle ?
+Le challenger est la solution de secours. Si c'était un autre réglage de hgb, il aurait les mêmes faiblesses que le champion et risquerait de se tromper sur les mêmes clients. Un modèle d'un autre type, comme rf (une moyenne d'arbres au lieu du boosting), se comporte différemment : c'est un vrai plan B si le champion se dégrade, par exemple en cas de dérive des données.
