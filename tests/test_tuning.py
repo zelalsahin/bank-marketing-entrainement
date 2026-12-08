@@ -15,5 +15,3 @@ def test_rechercher_logreg_best_params(jeu):
     X, y = jeu
     search = rechercher("logreg", "standard", X, y)
     assert search.best_params_["modele__C"] in GRILLES["logreg"]["modele__C"]
-
-    
