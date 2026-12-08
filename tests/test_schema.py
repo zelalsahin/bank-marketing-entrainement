@@ -4,9 +4,8 @@ import pytest
 from bank_marketing_entrainement.data.load import DATA_PATH, load_bank_data
 from bank_marketing_entrainement.data.schema import validate_bank_data
 
-pytestmark = pytest.mark.skipif(
-    not DATA_PATH.exists(), reason="pas de data/ sur GitHub"
-)
+pytestmark = pytest.mark.skipif(not DATA_PATH.exists(), reason="pas de data/ sur GitHub")
+
 
 @pytest.fixture
 def df():
@@ -33,5 +32,12 @@ def test_age_negatif(df):
 def test_cible_inconnue(df):
     casse = df.copy()
     casse.loc[0, "y"] = "peut-etre"
+    with pytest.raises(pa.errors.SchemaErrors):
+        validate_bank_data(casse)
+
+
+def test_duree_impossible(df):
+    casse = df.copy()
+    casse.loc[0, "duration"] = 36000  # 10 heures
     with pytest.raises(pa.errors.SchemaErrors):
         validate_bank_data(casse)

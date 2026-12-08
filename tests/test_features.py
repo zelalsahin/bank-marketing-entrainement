@@ -4,9 +4,7 @@ import pytest
 from bank_marketing_entrainement.data.load import DATA_PATH, load_bank_data
 from bank_marketing_entrainement.features.build import build_features, build_target
 
-pytestmark = pytest.mark.skipif(
-    not DATA_PATH.exists(), reason="pas de data/ sur GitHub"
-)
+pytestmark = pytest.mark.skipif(not DATA_PATH.exists(), reason="pas de data/ sur GitHub")
 
 
 def test_pas_de_fuite():
