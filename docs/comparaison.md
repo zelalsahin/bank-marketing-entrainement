@@ -55,3 +55,31 @@ Une version est figée : « version 2 » désignera toujours ce modèle hgb. Si 
 
 ### 2. Pourquoi le challenger doit-il être un autre type de modèle ?
 Le challenger est la solution de secours. Si c'était un autre réglage de hgb, il aurait les mêmes faiblesses que le champion et risquerait de se tromper sur les mêmes clients. Un modèle d'un autre type, comme rf (une moyenne d'arbres au lieu du boosting), se comporte différemment : c'est un vrai plan B si le champion se dégrade, par exemple en cas de dérive des données.
+
+## Séance 4 — Dérive et réentraînement continu
+
+### Résultats
+- `lot_1` et `lot_2` : pas de dérive (PSI < 0,2 sur age, balance et campaign).
+- `lot_3` : dérive (PSI > 0,2 sur les trois colonnes).
+- Réentraînement sur `lot_3` : ancien modèle 43 100 €, nouveau modèle 17 140 € → le nouveau devient `@champion` (version 5).
+  Le sujet attend 44 450 € / 17 625 € ; l'écart vient de `a_un_pret`.
+
+### 1. Pourquoi exclure month du calcul du PSI ?
+Les clients sont rangés par date : chaque lot couvre seulement quelques mois, alors que l'historique en couvre beaucoup. La répartition des mois change donc forcément d'un lot à l'autre (PSI > 10), mais c'est juste l'effet de la saison et du calendrier, pas un vrai changement de clientèle. Si on gardait month, on détecterait une « dérive » à chaque lot et on réentraînerait sans raison.
+
+### 2. Le contrat de la séance 2 et lot_3
+Notre contrat accepte lot_3 : nos règles sont larges (âge entre 18 et 100 ans) et tout `bank-full.csv` les respecte déjà. Le contrat du sujet le refuse, très probablement à cause de la règle sur l'âge maximum : lot_3 contient des clients jusqu'à 95 ans, alors que l'historique s'arrête à 83 ans. Surtout, 18,3 % des clients de lot_3 ont plus de 60 ans, contre 0,2 % dans l'historique.
+
+Ce n'est pas une erreur dans les données mais une dérive : ces âges sont réels et plausibles, c'est la population contactée par la banque qui a changé (beaucoup plus de retraités en fin de période). Il ne faut donc pas rejeter ces clients, mais réentraîner le modèle, et mettre à jour le contrat pour qu'il accepte ces âges.
+
+### 3. Pourquoi ne pas juger le nouveau modèle sur tout lot_3 ?
+Le nouveau modèle apprend sur une moitié de lot_3 (`appris`). Si on le jugeait sur tout lot_3, il serait évalué en partie sur des clients qu'il a déjà vus : son coût serait trop optimiste et la comparaison injuste pour l'ancien modèle. On garde donc l'autre moitié (`juge`), qu'aucun des deux modèles n'a vue, pour les comparer sur les mêmes clients.
+
+### 4. L'étape (détection de la dérive)
+On compare la distribution de trois colonnes (age, balance, campaign) entre l'historique (les 30 000 premiers clients, sur lesquels le modèle en production a appris) et le dernier lot arrivé. Pour chaque colonne, on découpe l'historique en 10 intervalles (déciles), on compte la part de clients dans chaque intervalle pour l'historique et pour le lot, puis on calcule le PSI : il vaut 0 si les répartitions sont identiques et augmente quand elles s'écartent. Il y a dérive dès qu'une seule colonne a un PSI supérieur à 0,2.
+
+### 5. L'étape (réentraînement)
+On compare deux modèles hgb : l'ancien, entraîné sur l'historique seul, et le nouveau, entraîné sur l'historique, les lots reçus et une moitié du dernier lot. Les deux sont jugés sur les mêmes clients : l'autre moitié du dernier lot, qu'aucun n'a vue. On calcule le coût métier de chacun au seuil 0,1 (5 € par appel, 50 € par souscripteur manqué). Le nouveau modèle est inscrit au registre et ne devient `@champion` que s'il coûte moins cher que l'ancien ; sinon il devient `@challenger`.
+
+### 6. Les hyperparamètres du modèle réentraîné
+Non : `build_pipeline("hgb")` utilise les valeurs par défaut de HistGradientBoostingClassifier (learning_rate = 0,1, max_depth = None), alors que le champion du TP 3 avait été réglé par la recherche (learning_rate = 0,05). Refaire la recherche à chaque réentraînement serait plus juste, mais beaucoup plus long. En pratique, on réutilise les meilleurs hyperparamètres trouvés, et on ne relance la recherche que de temps en temps, ou quand le nouveau modèle ne fait pas mieux que l'ancien.
